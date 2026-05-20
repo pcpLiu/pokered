@@ -30,6 +30,15 @@ FileDataDestroyedText:
 	text_end
 
 LoadMainData:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_ContinueGame
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld a, RAMG_SRAM_ENABLE
 	ld [rRAMG], a
 	ld a, BMODE_ADVANCED
@@ -288,6 +297,15 @@ SavePartyAndDexData:
 	ret
 
 SaveGameData::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_SaveWritten
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld a, $2
 	ld [wSaveFileStatus], a
 	call SaveMainData

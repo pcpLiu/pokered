@@ -3,6 +3,15 @@ _AddPartyMon::
 ; [wMonDataLocation] is used in an unusual way in this function.
 ; If the lower nybble is 0, the mon is added to the player's party, else the enemy's.
 ; If the entire value is 0, then the player is allowed to name the mon.
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_PartyAdded
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld de, wPartyCount
 	ld a, [wMonDataLocation]
 	and $f

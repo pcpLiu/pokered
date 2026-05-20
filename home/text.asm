@@ -47,6 +47,9 @@ TextBoxBorder::
 	ret
 
 PlaceString::
+IF DEF(LLM_TELEMETRY)
+	call EmitEvent_TextDisplay
+ENDC
 	push hl
 
 PlaceNextChar::

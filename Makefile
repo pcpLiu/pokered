@@ -106,6 +106,13 @@ ifeq ($(DEBUG),1)
 RGBASMFLAGS += -E
 endif
 
+# Telemetry build: `make LLM_TELEMETRY=1` defines LLM_TELEMETRY for rgbasm.
+# Without this flag, every IF DEF(LLM_TELEMETRY) block elides and the resulting
+# ROM is byte-identical to upstream pret (verifiable with `make compare`).
+ifeq ($(LLM_TELEMETRY),1)
+RGBASMFLAGS += -D LLM_TELEMETRY
+endif
+
 $(pokered_obj):        RGBASMFLAGS += -D _RED
 $(pokeblue_obj):       RGBASMFLAGS += -D _BLUE
 $(pokeblue_debug_obj): RGBASMFLAGS += -D _BLUE -D _DEBUG

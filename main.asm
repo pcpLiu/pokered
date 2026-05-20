@@ -354,3 +354,8 @@ INCLUDE "data/battle_anims/frame_blocks.asm"
 INCLUDE "engine/movie/evolution.asm"
 INCLUDE "engine/overworld/elevator.asm"
 INCLUDE "engine/items/tm_prices.asm"
+
+; Telemetry per-event wrappers: declares its own "Telemetry Wrappers", ROMX
+; section internally; IF DEF(LLM_TELEMETRY)-guarded. RGBLINK auto-places it
+; in whichever ROMX bank has room. Vanilla build produces no extra bytes.
+INCLUDE "engine/telemetry/wrappers.asm"

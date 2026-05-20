@@ -1,4 +1,13 @@
 HandleLedges::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_LedgeJump
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld a, [wMovementFlags]
 	bit BIT_LEDGE_OR_FISHING, a
 	ret nz

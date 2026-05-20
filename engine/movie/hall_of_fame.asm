@@ -1,4 +1,13 @@
 AnimateHallOfFame:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_HallOfFameEntered
+	pop hl
+	pop bc
+	pop af
+ENDC
 	call HoFFadeOutScreenAndMusic
 	call ClearScreen
 	ld c, 100

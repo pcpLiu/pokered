@@ -1,4 +1,20 @@
 DisplayUsedMoveText:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	ldh a, [hWhoseTurn]
+	and a
+	jr nz, .telemetry_enemy
+	farcall EmitEvent_MoveUsedPlayer
+	jr .telemetry_done
+.telemetry_enemy
+	farcall EmitEvent_MoveUsedEnemy
+.telemetry_done
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld hl, UsedMoveText
 	jp PrintText
 

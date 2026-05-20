@@ -97,6 +97,15 @@ InGameTrade_GetMonName:
 INCLUDE "data/events/trades.asm"
 
 InGameTrade_DoTrade:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_PokemonTraded
+	pop hl
+	pop bc
+	pop af
+ENDC
 	xor a ; NORMAL_PARTY_MENU
 	ld [wPartyMenuTypeOrMessageID], a
 	dec a

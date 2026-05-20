@@ -26,6 +26,15 @@ PrepareTitleScreen::
 	ld [wAudioSavedROMBank], a
 
 DisplayTitleScreen:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_TitleScreenShown
+	pop hl
+	pop bc
+	pop af
+ENDC
 	call GBPalWhiteOut
 	ld a, $1
 	ldh [hAutoBGTransferEnabled], a

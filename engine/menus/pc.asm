@@ -1,4 +1,13 @@
 ActivatePC::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_PcAccessed
+	pop hl
+	pop bc
+	pop af
+ENDC
 	call SaveScreenTilesToBuffer2
 	ld a, SFX_TURN_ON_PC
 	call PlaySound

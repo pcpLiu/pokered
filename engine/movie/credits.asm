@@ -171,6 +171,15 @@ FillMiddleOfScreenWithWhite:
 	jp FillMemory
 
 Credits:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_CreditsShown
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld de, CreditsOrder
 	push de
 .nextCreditsScreen

@@ -102,6 +102,15 @@ ItemUsePtrTable:
 	dw ItemUsePPRestore  ; MAX_ELIXER
 
 ItemUseBall:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_PokeballThrown
+	pop hl
+	pop bc
+	pop af
+ENDC
 
 ; Balls can't be used out of battle.
 	ld a, [wIsInBattle]
@@ -636,6 +645,15 @@ ItemUseTownMap:
 	farjp DisplayTownMap
 
 ItemUseBicycle:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_BicycleToggled
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld a, [wIsInBattle]
 	and a
 	jp nz, ItemUseNotTime
@@ -667,6 +685,15 @@ ItemUseBicycle:
 
 ; indirectly used by SURF in StartMenu_Pokemon.surf
 ItemUseSurfboard:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_SurfStarted
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld a, [wWalkBikeSurfState]
 	ld [wWalkBikeSurfStateCopy], a
 	cp 2 ; is the player already surfing?
@@ -1490,6 +1517,15 @@ ThrewRockText:
 
 ; indirectly used by DIG in StartMenu_Pokemon.dig
 ItemUseEscapeRope:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_EscapeRopeUsed
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld a, [wIsInBattle]
 	and a
 	jr nz, .notUsable

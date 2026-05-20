@@ -11,6 +11,15 @@ TryEvolvingMon:
 ; this is only called after battle
 ; it is supposed to do level up evolutions, though there is a bug that allows item evolutions to occur
 EvolutionAfterBattle:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_EvolutionStarted
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ldh a, [hTileAnimations]
 	push af
 	xor a

@@ -1,4 +1,13 @@
 EnterMapAnim::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_EnterMapAnim
+	pop hl
+	pop bc
+	pop af
+ENDC
 	call InitFacingDirectionList
 	ld a, $ec
 	ld [wSpritePlayerStateData1YPixels], a

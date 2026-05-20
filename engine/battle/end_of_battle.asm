@@ -1,4 +1,13 @@
 EndOfBattle:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_BattleEnd
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
 	jr nz, .notLinkBattle

@@ -51,6 +51,10 @@ INCLUDE "constants/event_constants.asm"
 INCLUDE "constants/text_constants.asm"
 INCLUDE "constants/menu_constants.asm"
 
+; Telemetry event-ID constants. The file itself is IF DEF(LLM_TELEMETRY)-guarded,
+; so the vanilla build is byte-identical to upstream pret.
+INCLUDE "engine/telemetry/event_ids.asm"
+
 IF DEF(_RED_VC)
 INCLUDE "vc/pokered.constants.asm"
 ENDC
