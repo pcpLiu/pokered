@@ -1,4 +1,13 @@
 ShowPokedexMenu:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_PokedexOpened
+	pop hl
+	pop bc
+	pop af
+ENDC
 	call GBPalWhiteOut
 	call ClearScreen
 	call UpdateSprites

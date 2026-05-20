@@ -1,4 +1,13 @@
 DrawPartyMenu_::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_PartyMenuOpened
+	pop hl
+	pop bc
+	pop af
+ENDC
 	xor a
 	ldh [hAutoBGTransferEnabled], a
 	call ClearScreen

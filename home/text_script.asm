@@ -2,6 +2,15 @@
 ; INPUT: [hSpriteIndex] = sprite ID or [hTextID] = text ID
 DisplayTextID::
 	ASSERT hSpriteIndex == hTextID ; these are at the same memory location
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_NpcInteractionStart
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ldh a, [hLoadedROMBank]
 	push af
 	farcall DisplayTextIDInit ; initialization

@@ -77,6 +77,15 @@ RedisplayStartMenu::
 
 ; EXIT falls through to here
 CloseStartMenu::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_MenuClose
+	pop hl
+	pop bc
+	pop af
+ENDC
 	call Joypad
 	ldh a, [hJoyPressed]
 	bit B_PAD_A, a

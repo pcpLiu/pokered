@@ -1,6 +1,15 @@
 _GivePokemon::
 ; returns success in carry
 ; and whether the mon was added to the party in [wAddedToParty]
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_PokemonReceived
+	pop hl
+	pop bc
+	pop af
+ENDC
 	call EnableAutoTextBoxDrawing
 	xor a
 	ld [wAddedToParty], a

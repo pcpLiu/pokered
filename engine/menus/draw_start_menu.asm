@@ -1,5 +1,14 @@
 ; function that displays the start menu
 DrawStartMenu::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_MenuOpen
+	pop hl
+	pop bc
+	pop af
+ENDC
 	CheckEvent EVENT_GOT_POKEDEX
 ; menu with pokedex
 	hlcoord 10, 0

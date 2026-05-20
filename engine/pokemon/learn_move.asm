@@ -1,4 +1,13 @@
 LearnMove:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_MoveLearned
+	pop hl
+	pop bc
+	pop af
+ENDC
 	call SaveScreenTilesToBuffer1
 	ld a, [wWhichPokemon]
 	ld hl, wPartyMonNicks

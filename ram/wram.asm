@@ -2259,3 +2259,13 @@ SECTION "Stack", WRAM0
 wStack:: db
 
 ENDSECTION
+
+
+IF DEF(LLM_TELEMETRY)
+SECTION "Telemetry RAM", WRAM0
+; The harness writes a non-zero byte here to request a full state snapshot.
+; OverworldLoop checks this each iteration; if set, it farcalls
+; EmitEvent_Snapshot (in the Telemetry Wrappers bank) and clears the flag.
+wSnapshotRequest:: db
+ENDSECTION
+ENDC

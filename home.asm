@@ -82,3 +82,7 @@ INCLUDE "home/random.asm"
 INCLUDE "home/predef.asm"
 INCLUDE "home/hidden_events.asm"
 INCLUDE "home/predef_text.asm"
+
+; Telemetry: declares its own SECTION "Telemetry", ROM0 internally and is
+; IF DEF(LLM_TELEMETRY)-guarded. Vanilla build produces no extra bytes.
+INCLUDE "engine/telemetry/emit.asm"

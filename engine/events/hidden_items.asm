@@ -1,4 +1,13 @@
 HiddenItems:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_HiddenItemFound
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld hl, HiddenItemCoords
 	call FindHiddenItemOrCoinsIndex
 	ld [wHiddenItemOrCoinsIndex], a

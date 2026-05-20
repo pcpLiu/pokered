@@ -1,4 +1,13 @@
 _RemovePokemon::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_PartyRemoved
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld hl, wPartyCount
 	ld a, [wRemoveMonFromBox]
 	and a

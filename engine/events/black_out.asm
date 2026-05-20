@@ -1,5 +1,14 @@
 ResetStatusAndHalveMoneyOnBlackout::
 ; Reset player status on blackout.
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_Whiteout
+	pop hl
+	pop bc
+	pop af
+ENDC
 	xor a
 	ld [wBattleResult], a
 	ld [wWalkBikeSurfState], a

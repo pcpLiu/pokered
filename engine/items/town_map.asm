@@ -139,6 +139,15 @@ MonsNestText:
 	db "'s NEST@"
 
 LoadTownMap_Fly::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_FlyUsed
+	pop hl
+	pop bc
+	pop af
+ENDC
 	call ClearSprites
 	call LoadTownMap
 	call LoadPlayerSpriteGraphics

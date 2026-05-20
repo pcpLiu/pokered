@@ -40,6 +40,15 @@ PrepareOakSpeech:
 	jp CopyData
 
 OakSpeech:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_OakSpeechDone
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld a, SFX_STOP_ALL_MUSIC
 	call PlaySound
 	ld a, BANK(Music_Routes2)

@@ -39,6 +39,15 @@ EnterMap::
 	ld [wJoyIgnore], a
 
 OverworldLoop::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall PollSnapshot
+	pop hl
+	pop bc
+	pop af
+ENDC
 	call DelayFrame
 OverworldLoopLessDelay::
 	call DelayFrame
@@ -304,6 +313,15 @@ OverworldLoopLessDelay::
 	ld hl, wStatusFlags2
 	res BIT_WILD_ENCOUNTER_COOLDOWN, [hl]
 .doneStepCounting
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_PlayerMoved
+	pop hl
+	pop bc
+	pop af
+ENDC
 	CheckEvent EVENT_IN_SAFARI_ZONE
 	jr z, .notSafariZone
 	farcall SafariZoneCheckSteps
@@ -2292,6 +2310,15 @@ CopyMapConnectionHeader::
 
 ; function to load map data
 LoadMapData::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_MapLoaded
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ldh a, [hLoadedROMBank]
 	push af
 	call DisableLCD

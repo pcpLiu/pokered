@@ -730,6 +730,15 @@ HandleEnemyMonFainted:
 	jp MainInBattleLoop
 
 FaintEnemyPokemon:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_PokemonFaintedEnemy
+	pop hl
+	pop bc
+	pop af
+ENDC
 	call ReadPlayerMonCurHPAndStatus
 	ld a, [wIsInBattle]
 	dec a
@@ -967,6 +976,15 @@ PlayBattleVictoryMusic:
 	jp Delay3
 
 HandlePlayerMonFainted:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_PokemonFaintedPlayer
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld a, 1
 	ld [wInHandlePlayerMonFainted], a
 	call RemoveFaintedPlayerMon
@@ -1494,6 +1512,15 @@ NoWillText:
 ; try to run from battle (hl = player speed, de = enemy speed)
 ; stores whether the attempt was successful in carry flag
 TryRunningFromBattle:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_RunAttempted
+	pop hl
+	pop bc
+	pop af
+ENDC
 	call IsGhostBattle
 	jp z, .canEscape ; jump if it's a ghost battle
 	ld a, [wBattleType]
@@ -4676,6 +4703,15 @@ ApplyAttackToEnemyPokemon:
 	ld [hl], a
 
 ApplyDamageToEnemyPokemon:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_DamageDealtToEnemy
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld hl, wDamage
 	ld a, [hli]
 	ld b, a
@@ -4795,6 +4831,15 @@ ApplyAttackToPlayerPokemon:
 	ld [hl], a
 
 ApplyDamageToPlayerPokemon:
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_DamageDealtToPlayer
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld hl, wDamage
 	ld a, [hli]
 	ld b, a
@@ -6640,6 +6685,15 @@ PlayMoveAnimation:
 	predef_jump MoveAnimation
 
 InitBattle::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_BattleStart
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld a, [wCurOpponent]
 	and a
 	jr z, DetermineWildOpponent

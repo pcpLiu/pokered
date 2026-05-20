@@ -1,4 +1,13 @@
 PlayerPC::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_BillsPcOpened
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld hl, wStatusFlags5
 	set BIT_NO_TEXT_DELAY, [hl]
 	ld a, ITEM_NAME

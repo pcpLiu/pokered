@@ -75,6 +75,15 @@ _SetSpritePosition2::
 	ret
 
 TrainerWalkUpToPlayer::
+IF DEF(LLM_TELEMETRY)
+	push af
+	push bc
+	push hl
+	farcall EmitEvent_TrainerSighted
+	pop hl
+	pop bc
+	pop af
+ENDC
 	ld a, [wSpriteIndex]
 	swap a
 	ld [wTrainerSpriteOffset], a
