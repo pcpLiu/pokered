@@ -56,9 +56,20 @@ Legend:
 
 - [x] menu_open — hook at engine/menus/draw_start_menu.asm `DrawStartMenu`.
 - [x] menu_close — hook at home/start_menu.asm `CloseStartMenu`.
-- [~] menu_cursor_move — wrapper present; deferred. `HandleMenuInput` (home)
-      is high-volume and home bank is tight; emit Python-side from existing
-      menu_open + party state if needed.
+- [x] menu_cursor — hook at home/window.asm `HandleMenuInput` (`.loop1`,
+      after `PlaceMenuCursor` writes the new cursor position to
+      `wMenuCursorLocation`). Wrapper emits a length-prefixed payload:
+      cursor_index, max_menu_item, text_box_id, then 16 tilemap bytes
+      starting one tile right of the cursor. Python trims trailing $7F
+      (space) tiles to recover option_text. The hook fires on every outer
+      iteration of `.loop1` — covering initial menu open, in-menu Up/Down
+      navigation (which loops back to `.loop1`), and re-entry from custom
+      outer loops (start menu wrap, list-scroll, battle menu column flip).
+      Single hook captures most menus that use HandleMenuInput. Manual
+      verified in PyBoy: main menu, navigating between NEW GAME and OPTION
+      yields menu_cursor events with the correct text. Renamed from
+      `menu_cursor_move` (the old wrapper carried only cursor_index — now
+      enriched with max_menu_item, text_box_id, and option_text).
 - [x] bag_opened — hook at engine/menus/start_sub_menus.asm `StartMenu_Item`.
 - [x] pokedex_opened — hook at engine/menus/pokedex.asm `ShowPokedexMenu`.
 - [x] party_menu_opened — hook at engine/menus/party_menu.asm `DrawPartyMenu_`.
@@ -157,7 +168,7 @@ Legend:
 - [x] snapshot — `PollSnapshot` is farcalled every iteration of
       home/overworld.asm `OverworldLoop`. Writing a non-zero byte to
       `wSnapshotRequest` produces an `EVENT_SNAPSHOT` (`$FF`) followed by a
-      length byte (`$C8` = 200) and a 200-byte payload. After emission,
+      length byte (`$CA` = 202) and a 202-byte payload. After emission,
       `wSnapshotRequest` is zeroed.
 
       Payload layout (verified end-to-end in PyBoy):
@@ -174,10 +185,16 @@ Legend:
       | 132-150| 19   | pokedex_seen (151 bits) |
       | 151-190| 40   | event_flags (NUM_EVENTS bits) |
       | 191-199| 9    | enemy: species, level, hp_lo, hp_hi, max_hp_lo, max_hp_hi, status, type1, type2 |
+      | 200    | 1    | cursor_index (wCurrentMenuItem) |
+      | 201    | 1    | max_menu_item (wMaxMenuItem) |
 
       Battle context (191-199) is meaningful only when `in_battle != 0`;
       otherwise it holds stale data from the last battle. Python parsers
       should consult `in_battle` first.
+
+      Menu cursor (200-201) describes the most recently active menu; treat
+      it as meaningful when `text_box_id != 0`. Otherwise it holds whatever
+      the last menu left behind.
 
       HP / MaxHP fields are stored in pret's native big-endian order: the
       lower memory address holds the high byte. Python: `hp = lo*256 + hi`.
@@ -209,3 +226,20 @@ post-title / Oak's-speech sequence):
 - new_game_started
 - oak_speech_done
 - text_display (×24)
+- menu_cursor (main menu — NEW GAME / OPTION; navigates correctly with Down)
+
+## Known build-target limitations
+
+`make compare` passes (all vanilla ROMs byte-identical to upstream pret).
+
+`make LLM_TELEMETRY=1` builds the primary instrumented ROMs cleanly:
+pokered.gbc, pokeblue.gbc, pokered_vc.gbc, pokeblue_vc.gbc.
+
+**pokeblue_debug.gbc with LLM_TELEMETRY=1 does not link**: ROM0 overflows by
+~11 bytes. This is a pre-existing condition — the `_DEBUG` variant of Blue
+was already 3 bytes over before the menu_cursor hook (verified by reverting
+this task's changes); the menu_cursor `farcall` then adds another 8 bytes.
+The hook was kept minimal (bare `farcall`, no register-preserving push/pop
+since the surrounding code does not need A/B/C/HL to survive between the
+two `call`s it sits between) to limit the damage. Fixing the underlying
+debug-build budget is out of scope here and tracked as a separate item.

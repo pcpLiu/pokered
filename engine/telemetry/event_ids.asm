@@ -45,7 +45,7 @@ def EVENT_REPEL_EXPIRED             equ $19
 ; --- menu ------------------------------------------------------------------
 def EVENT_MENU_OPEN                 equ $1A
 def EVENT_MENU_CLOSE                equ $1B
-def EVENT_MENU_CURSOR_MOVE          equ $1C
+def EVENT_MENU_CURSOR               equ $1C
 def EVENT_BAG_OPENED                equ $1D
 def EVENT_POKEDEX_OPENED            equ $1E
 def EVENT_PARTY_MENU_OPENED         equ $1F
