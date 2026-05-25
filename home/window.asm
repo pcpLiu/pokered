@@ -15,6 +15,12 @@ HandleMenuInput_::
 	xor a
 	ld [wAnimCounter], a ; counter for pokemon shaking animation
 	call PlaceMenuCursor
+IF DEF(LLM_TELEMETRY)
+; Hook sits between two `call`s — the surrounding code does not depend on
+; A/B/C/HL surviving across this point, so push/pop is omitted to save bytes
+; in a tight home bank.
+	farcall EmitEvent_MenuCursor
+ENDC
 	call Delay3
 .loop2
 	push hl

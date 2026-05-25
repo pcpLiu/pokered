@@ -277,12 +277,42 @@ EmitEvent_MenuClose::
 	pop af
 	ret
 
-EmitEvent_MenuCursorMove::
+; EmitEvent_MenuCursor — length-prefixed event capturing current cursor state
+; plus the highlighted option's tilemap text.
+;
+; Frame:  [$1C][len=$13][cursor_index][max_menu_item][text_box_id][16 tilemap bytes]
+;
+; The 16 tilemap bytes start at wMenuCursorLocation + 1 (one tile right of the
+; cursor arrow). They are raw charmap codes; Python trims trailing $7F (space)
+; tiles to recover the option text.
+EmitEvent_MenuCursor::
 	push af
-	ld a, EVENT_MENU_CURSOR_MOVE
+	push bc
+	push hl
+	ld a, EVENT_MENU_CURSOR
+	call EmitEventByte
+	ld a, 19                      ; payload length = 3 fixed + 16 text
 	call EmitEventByte
 	ld a, [wCurrentMenuItem]
 	call EmitEventByte
+	ld a, [wMaxMenuItem]
+	call EmitEventByte
+	ld a, [wTextBoxID]
+	call EmitEventByte
+	; HL := wMenuCursorLocation + 1 (skip the '▶' tile itself)
+	ld a, [wMenuCursorLocation]
+	ld l, a
+	ld a, [wMenuCursorLocation + 1]
+	ld h, a
+	inc hl
+	ld c, 16
+.tile_loop
+	ld a, [hli]
+	call EmitEventByte
+	dec c
+	jr nz, .tile_loop
+	pop hl
+	pop bc
 	pop af
 	ret
 
@@ -818,7 +848,7 @@ EmitEvent_CreditsShown::
 ; zero, this returns immediately (the no-op fast path). Otherwise it emits
 ; a snapshot event and clears the request flag.
 ;
-; Frame layout: [$FF][length=$C8][200 payload bytes].
+; Frame layout: [$FF][length=$CA][202 payload bytes].
 ;
 ; Payload layout (200 bytes):
 ;   Offset  Size  Field
@@ -855,10 +885,16 @@ EmitEvent_CreditsShown::
 ;   197     1     enemy_status    (wEnemyMonStatus)
 ;   198     1     enemy_type1     (wEnemyMonType1)
 ;   199     1     enemy_type2     (wEnemyMonType1+1 == wEnemyMonType2)
+;   200     1     cursor_index    (wCurrentMenuItem)
+;   201     1     max_menu_item   (wMaxMenuItem)
 ;
 ; Battle-context bytes (191-199) are meaningful only when in_battle != 0;
 ; otherwise they may hold stale data from the last battle. The Python parser
 ; should consult in_battle before interpreting them.
+;
+; cursor_index / max_menu_item describe the most recently active menu and are
+; meaningful when text_box_id != 0 (i.e. a menu is open). When no menu is open
+; they hold whatever the last menu left behind.
 ; ===========================================================================
 
 PollSnapshot::
@@ -881,7 +917,7 @@ EmitEvent_Snapshot::
 
 	ld a, EVENT_SNAPSHOT
 	call EmitEventByte
-	ld a, 200                       ; payload length
+	ld a, 202                       ; payload length
 	call EmitEventByte
 
 	; --- World (8 bytes) ---
@@ -1044,6 +1080,12 @@ EmitEvent_Snapshot::
 	ld a, [wEnemyMonType1]
 	call EmitEventByte
 	ld a, [wEnemyMonType1+1]        ; == wEnemyMonType2
+	call EmitEventByte
+
+	; --- Menu cursor (2 bytes) ---
+	ld a, [wCurrentMenuItem]
+	call EmitEventByte
+	ld a, [wMaxMenuItem]
 	call EmitEventByte
 
 	pop hl
